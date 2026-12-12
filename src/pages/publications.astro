@@ -1,0 +1,137 @@
+---
+import Layout from "../layouts/Layout.astro";
+import publicationsData from "../data/publications.json";
+
+type LinkItem = { label: string; url: string };
+type Publication = {
+  id: string;
+  title: string;
+  authors: string[];
+  venue: string;
+  year: number;
+  abstract: string;
+  links: { publication: LinkItem[]; code: LinkItem[]; other: LinkItem[] };
+};
+
+const OWNER = "Jean Decian";
+
+const publications = [...(publicationsData as Publication[])].reverse();
+
+const cleanAbstract = (text: string) =>
+  text.replace(/\s*[\r\n]+\s*/g, " ").trim();
+
+const formatAuthors = (authors: string[]) =>
+  authors.map((name) =>
+    name === OWNER ? { name, bold: true } : { name, bold: false },
+  );
+
+const allLinks = (pub: Publication) => [
+  ...pub.links.publication,
+  ...pub.links.code,
+  ...pub.links.other,
+];
+---
+
+<Layout title="Publications | Jean Decian">
+  <main class="publications-page">
+    <h1>Publications</h1>
+    <div class="pub-split" data-pub-split>
+      <aside class="pub-sidebar" aria-label="Publications list">
+        <ul>
+          {publications.map((pub, i) => (
+            <li>
+              <button
+                type="button"
+                class="pub-item"
+                data-target={pub.id}
+                aria-controls={`pub-panel-${pub.id}`}
+                aria-current={i === 0 ? "true" : undefined}
+              >
+                {pub.title} <span class="pub-item-year">({pub.year})</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+      <section class="pub-detail-wrap">
+        {publications.map((pub, i) => {
+          const links = allLinks(pub);
+          const authors = formatAuthors(pub.authors);
+          return (
+            <article
+              id={`pub-panel-${pub.id}`}
+              class="pub-detail"
+              hidden={i !== 0}
+            >
+              <h2>{pub.title}</h2>
+              <dl class="pub-meta">
+                <dt>Authors</dt>
+                <dd>
+                  {authors.map((a, idx) => (
+                    <>
+                      {a.bold ? <strong>{a.name}</strong> : a.name}
+                      {idx < authors.length - 1 ? ", " : ""}
+                    </>
+                  ))}
+                </dd>
+                <dt>Venue</dt>
+                <dd>{pub.venue}</dd>
+                <dt>Year</dt>
+                <dd>{pub.year}</dd>
+              </dl>
+              {links.length > 0 ? (
+                <nav class="pub-links" aria-label={`Links for ${pub.title}`}>
+                  {links.map((l, idx) => (
+                    <>
+                      <a href={l.url} target="_blank">
+                        {l.label}
+                      </a>
+                      {idx < links.length - 1 && (
+                        <span class="pub-links-sep" aria-hidden="true">
+                          ·
+                        </span>
+                      )}
+                    </>
+                  ))}
+                </nav>
+              ) : (
+                <p class="pub-empty">No links available yet.</p>
+              )}
+              <div class="pub-abstract">
+                <h3>Abstract</h3>
+                <p>{cleanAbstract(pub.abstract)}</p>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  const split = document.querySelector<HTMLElement>("[data-pub-split]");
+  if (split) {
+    const items = split.querySelectorAll<HTMLButtonElement>(".pub-item");
+    const panels = split.querySelectorAll<HTMLElement>(".pub-detail");
+
+    const select = (id: string) => {
+      items.forEach((item) => {
+        if (item.dataset.target === id) {
+          item.setAttribute("aria-current", "true");
+        } else {
+          item.removeAttribute("aria-current");
+        }
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.id !== `pub-panel-${id}`;
+      });
+    };
+
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        if (item.dataset.target) select(item.dataset.target);
+      });
+    });
+  }
+</script>

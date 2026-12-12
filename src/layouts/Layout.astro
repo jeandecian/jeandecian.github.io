@@ -7,6 +7,11 @@ interface Props {
 
 const { title = "Jean Decian" } = Astro.props;
 
+const navItems = [
+  { label: "About", href: "/" },
+  { label: "Publications", href: "/publications" },
+];
+
 const links = [
   {
     label: "Google Scholar",
@@ -34,6 +39,17 @@ const links = [
     <title>{title}</title>
   </head>
   <body>
+    <header class="site-header">
+      <nav aria-label="Main navigation">
+        <ul>
+          {navItems.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
     <slot />
     <footer class="site-footer">
       <nav class="social" aria-label="Social links">

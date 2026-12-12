@@ -1,0 +1,137 @@
+[
+  {
+    "id": "social-network-cyberattacks-security-issues",
+    "title": "Social Network Cyberattacks and Security Issues",
+    "authors": ["Fehmi Jaafar", "Jean Decian"],
+    "venue": "MÉDIAS SOCIAUX, 11",
+    "year": 2021,
+    "abstract": "In the last five years, multiple cyberattacks targeting social networks were reported. Moreover, medias and security experts disseminated a set of serious security issues in social networks. In fact, the amount of personal information and sensitive data that may be managed by social networks make them an ideal target for hackers and hacking organizations. In this chapter, we will review the main social network cyberattacks and security issues reported since 2016. Our goal is to present a deep and accurate analysis of scenarios and results of these cyberattacks and security issues in order to determine a set of lessons learned and recommendations to enhance the security posture of the social networks.",
+    "links": {
+      "publication": [
+        {
+          "label": "Book",
+          "url": "https://www.pulaval.com/livres/medias-sociaux-perspectives-sur-les-defis-lies-a-la-cybersecurite-la-gouvernementalite-algorithmique-et-l-intelligence-artificielle"
+        }
+      ],
+      "code": [],
+      "other": []
+    }
+  },
+  {
+    "id": "wiki-iot-registering-evaluating-security-resilience-internet-things-connected-devices-using-collaborative-platform",
+    "title": "Wiki-IoT: Registering and Evaluating the Security and Resilience of Internet of Things and Connected Devices Using a Collaborative Platform",
+    "authors": ["Jean Decian", "Fehmi Jaafar"],
+    "venue": "2024 IEEE Conference on Dependable, Autonomic and Secure Computing (DASC), 9-14",
+    "year": 2024,
+    "abstract": "The number of connected devices and the Internet of Things (IoT) continues growing significantly, with global spending expected to exceed $1 trillion by 2026. Despite this growth, IoT and connected devices face security challenges, as millions of devices are reportedly involved in botnets. IoT and connected devices are more vulnerable to medium- and high-severity attacks since more than 91.5% of the IoT’s traffic is unencrypted. Governments have planned or initiated national registries of certified devices and labeling programs to address these challenges. As those registries and labels remain national, multiple governments have started signing mutual recognition between their programs, adding complexity. This motivated us to create a unified and collaborative labeling registry and a rating system that uses 12 criteria to classify IoT devices. Through multiple experiments, 52 users submitted 252 device classifications. Our proposed tool is helping us identify the criteria that define IoT and connected devices’ security.",
+    "links": {
+      "publication": [
+        {
+          "label": "DOI",
+          "url": "https://www.doi.org/10.1109/DASC64200.2024.00008"
+        }
+      ],
+      "code": [
+        { "label": "GitHub", "url": "https://github.com/jeandecian/wiki-iot" }
+      ],
+      "other": []
+    }
+  },
+  {
+    "id": "estimating-carbon-footprint-cyberattacks-ransomware-case",
+    "title": "Estimating the Carbon Footprint of Cyberattacks: The Ransomware Case",
+    "authors": ["Fehmi Jaafar", "Jean Decian"],
+    "venue": "International Conference on Safe, Secure, Ethical, Responsible Technologies and Emerging Applications",
+    "year": 2025,
+    "abstract": "The rapid increase in cybersecurity threats since the 2020 pandemic has underscored the need for a better and deeper understanding of their broader impact. While the financial and operational consequences of cyberattacks like ransomware are well known, their environmental footprint remains largely unexplored. This paper introduces a novel approach, the CyberAttack Carbon Footprint (CACF) to estimate the carbon footprint of cyberattacks, specifically ransomware, by calculating the embodied, operational, and transfer emissions. Our analysis reveals that in 2023, the carbon emissions from ransomware attacks were 430 MtCO2eq and surpassed those of three G7 countries and even exceeded the carbon footprint of cryptocurrency mining, two widely recognized contributors to environmental degradation. These findings highlight a critical and often overlooked dimension of cybercrime, suggesting that ransomware poses a security threat and a significant environmental challenge. This study highlights cybersecurity’s growing role in ecological sustainability.",
+    "links": {
+      "publication": [
+        {
+          "label": "DOI",
+          "url": "https://www.doi.org/10.1007/978-3-032-05832-4_3"
+        }
+      ],
+      "code": [],
+      "other": []
+    }
+  },
+  {
+    "id": "cyberattacks-major-source-global-carbon-emissions",
+    "title": "Cyberattacks Are a Major Source of Global Carbon Emissions",
+    "authors": ["Jean Decian", "Fehmi Jaafar"],
+    "venue": "IEEE Access 14, 9897-9916",
+    "year": 2026,
+    "abstract": "While previous research has primarily focused on the technical and economic dimensions of cyberattacks, the environmental implications of escalating cybercriminal activities have been largely overlooked, particularly in relation to their carbon footprint. In this study, we quantify the greenhouse gas emissions associated with three major types of cyberattacks: cryptojacking (including both unthrottled and throttled forms), ransomware (covering both encryption and data exfiltration phases), and denial-ofservice (DoS) attacks. Our analysis shows that cyberattacks constitute a significant source of environmental degradation. The upper-bound estimate reaches 1052 MtCO2eq annually, equivalent to 20% of the United States’ emissions and 50% of the Information and Communication Technology (ICT) sector’s footprint. Even conservative estimates (526 MtCO2eq/year) surpass the annual emissions of France, the United Kingdom, and Italy, underscoring the significant environmental impact of cyber threats. These results highlight the urgent need to integrate environmental considerations into cybersecurity strategies and establish cybercrime as a measurable contributor to global carbon emissions. Our work lays the groundwork for future research to more precisely trace and mitigate the ecological footprint of cybercrime.",
+    "links": {
+      "publication": [
+        {
+          "label": "DOI",
+          "url": "https://www.doi.org/10.1109/ACCESS.2026.3655210"
+        }
+      ],
+      "code": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/jeandecian/cyberattacks-major-source-global-carbon-emissions"
+        }
+      ],
+      "other": [
+        {
+          "label": "UQActualités Article",
+          "url": "https://www.uqac.ca/uqactualites/2026/02/13/les-cyberattaques-la-pollution-invisible-du-numerique/"
+        }
+      ]
+    }
+  },
+  {
+    "id": "impact-environnemental-cyberattaques-etude-sollicitation-ressources-systeme-consommation-energetique",
+    "title": "L'impact environnemental des cyberattaques : étude de la sollicitation des ressources système et de la consommation énergétique",
+    "authors": ["Jean Decian"],
+    "venue": "Université du Québec à Chicoutimi",
+    "year": 2026,
+    "abstract": "Alors que la recherche s’est longtemps concentrée sur les dimensions techniques et économiques de la cybersécurité, l’impact environnemental des activités cybercriminelles reste largement méconnu. Cette étude propose un cadre méthodologique novateur permettant de quantifier les émissions de gaz à effet de serre associées à trois vecteurs d’attaque majeurs : le cryptojacking, les rançongiciels (ransomwares) et les attaques par Déni de service (DoS). En se concentrant exclusivement sur les émissions opérationnelles, nos analyses montrent que la cybercriminalité représente une source significative de dégradation environnementale. Les résultats indiquent qu’en 2023, la consommation énergétique directe liée à ces attaques a généré une empreinte comprise entre 526 et 1052 MtCO2eq. Dans le scénario le plus élevé, ce total équivaut à 20 % des émissions annuelles des États-Unis ou à la moitié de l’empreinte du secteur mondial des Technologies de l’Information et de la Communication (TIC). Même dans son estimation la plus basse, cette empreinte dépasse celles d’États tels que la France, le Royaume-Uni ou l’Italie. Ces constats soulignent l’urgence d’intégrer la durabilité environnementale aux stratégies nationales et internationales de cybersécurité. Ce travail jette ainsi les bases d’une approche visant à faire de la lutte contre la cybercriminalité un levier essentiel de la transition écologique mondiale.",
+    "links": {
+      "publication": [
+        {
+          "label": "Institutional Repository",
+          "url": "https://constellation.uqac.ca/id/eprint/10491/"
+        }
+      ],
+      "code": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/jeandecian/uqac-master-thesis"
+        }
+      ],
+      "other": [
+        {
+          "label": "Scientific Poster Award",
+          "url": "https://www.uqac.ca/jrc/recipiendaires-2026/"
+        }
+      ]
+    }
+  },
+  {
+    "id": "dynamic-rag-hybrid-retrieval-novel-approach-robust-llms-hallucination-prevention",
+    "title": "Dynamic RAG with hybrid retrieval: A novel approach to robust LLMs and hallucination prevention",
+    "authors": ["Jean Decian", "Chaima Njeh", "Haïfa Nakouri", "Fehmi Jaafar"],
+    "venue": "Neurocomputing, 134911",
+    "year": 2026,
+    "abstract": "Retrieval-Augmented Generation (RAG) models have become a popular way to make language models use external information. However, the way RAG models find and use this information is not very advanced, and this can cause problems like getting the wrong information or making things up, known as hallucinations. To address these challenges, this paper proposes a novel RAG system that employs hybrid retrieval techniques to boost information collection and optimize results. Additionally, it introduces an entropy-driven dynamic confidence measure that adapts based on the specific question, allowing the selection of the most suitable amount of information. Furthermore, by incorporating data from Wikidata, the system aims to enhance the accuracy of the provided answers. This new approach is designed to reduce hallucinations and provide more accurate and relevant answers. Empirical evaluation across six Large Language Models (LLMs) demonstrates that the system is particularly effective for smaller-capacity architectures; notably, Llama-4 showed statistically significant improvements in answer correctness (p<0.01). While performance varies by model, the framework consistently outperforms the AutoRAG baseline and the confidence-based RAG in Answer Relevancy for the majority of LLMs. By effectively leveraging structured knowledge and query-adaptive filtering, the proposed system provides a more robust approach to hallucination prevention and factual grounding compared to existing optimized RAG configurations.",
+    "links": {
+      "publication": [
+        {
+          "label": "DOI",
+          "url": "https://doi.org/10.1016/j.neucom.2026.134911"
+        }
+      ],
+      "code": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/jeandecian/dynamic-rag-hybrid-retrieval"
+        }
+      ],
+      "other": []
+    }
+  }
+]
