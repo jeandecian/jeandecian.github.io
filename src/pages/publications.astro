@@ -11,11 +11,55 @@ type Publication = {
   year: number;
   abstract: string;
   links: { publication: LinkItem[]; code: LinkItem[]; other: LinkItem[] };
+  citations_by_year: Record<string, number>;
+  scholar_cites_url?: string;
 };
 
 const OWNER = "Jean Decian";
+const METRICS_AS_OF = "2026-12-12";
+
+const asOfLabel = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(new Date(`${METRICS_AS_OF}T00:00:00Z`));
 
 const publications = [...(publicationsData as Publication[])].reverse();
+
+const citationsTotal = (pub: Publication) =>
+  Object.values(pub.citations_by_year).reduce((sum, n) => sum + n, 0);
+
+const rankedByCitations = [...(publicationsData as Publication[])].sort(
+  (a, b) => citationsTotal(b) - citationsTotal(a),
+);
+
+const perPaperCounts = rankedByCitations.map(citationsTotal);
+
+const totalCitations = perPaperCounts.reduce((sum, n) => sum + n, 0);
+
+const hIndex = perPaperCounts.reduce((h, c, i) => (c >= i + 1 ? i + 1 : h), 0);
+
+const hCoreIds = new Set(
+  hIndex > 0 ? rankedByCitations.slice(0, hIndex).map((p) => p.id) : [],
+);
+
+const i10Index = perPaperCounts.filter((c) => c >= 10).length;
+
+const metrics = [
+  {
+    label: "Publications",
+    value: publicationsData.length,
+    asOf: undefined,
+  },
+  {
+    label: "Citations",
+    value: totalCitations,
+    asOf: asOfLabel,
+  },
+  { label: "H-index", value: hIndex, asOf: undefined },
+  { label: "i10-index", value: i10Index, asOf: undefined },
+];
 
 const cleanAbstract = (text: string) =>
   text.replace(/\s*[\r\n]+\s*/g, " ").trim();
@@ -30,33 +74,59 @@ const allLinks = (pub: Publication) => [
   ...pub.links.code,
   ...pub.links.other,
 ];
+
+const yearEntries = (byYear: Record<string, number>) =>
+  Object.entries(byYear)
+    .map(([year, count]) => ({ year: Number(year), count }))
+    .sort((a, b) => a.year - b.year);
+
+const plural = (n: number) => (n === 1 ? "citation" : "citations");
 ---
 
 <Layout title="Publications | Jean Decian">
-  <main class="publications-page">
+  <main class="publications-page container-fluid">
     <h1>Publications</h1>
+    <ul class="metrics-banner" aria-label="Publication metrics">
+      {metrics.map((m) => (
+        <li class="metric-card">
+          <span class="metric-label">{m.label}</span>
+          <span class="metric-value">{m.value}</span>
+          {m.asOf && <span class="metric-asof">as of {m.asOf}</span>}
+        </li>
+      ))}
+    </ul>
     <div class="pub-split" data-pub-split>
       <aside class="pub-sidebar" aria-label="Publications list">
         <ul>
-          {publications.map((pub, i) => (
-            <li>
-              <button
-                type="button"
-                class="pub-item"
-                data-target={pub.id}
-                aria-controls={`pub-panel-${pub.id}`}
-                aria-current={i === 0 ? "true" : undefined}
-              >
-                {pub.title} <span class="pub-item-year">({pub.year})</span>
-              </button>
-            </li>
-          ))}
+          {publications.map((pub, i) => {
+            const inHCore = hCoreIds.has(pub.id);
+            return (
+              <li>
+                <button
+                  type="button"
+                  class="pub-item"
+                  data-target={pub.id}
+                  aria-controls={`pub-panel-${pub.id}`}
+                  aria-current={i === 0 ? "true" : undefined}
+                >
+                  {pub.title} <span class="pub-item-year">({pub.year})</span>
+                  {inHCore && (
+                    <span class="h-core-badge" title="Part of the h-index core">
+                      h-core
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </aside>
       <section class="pub-detail-wrap">
         {publications.map((pub, i) => {
           const links = allLinks(pub);
           const authors = formatAuthors(pub.authors);
+          const total = citationsTotal(pub);
+          const entries = yearEntries(pub.citations_by_year);
           return (
             <article
               id={`pub-panel-${pub.id}`}
@@ -78,6 +148,23 @@ const allLinks = (pub: Publication) => [
                 <dd>{pub.venue}</dd>
                 <dt>Year</dt>
                 <dd>{pub.year}</dd>
+                <dt>Citations</dt>
+                <dd>
+                  {total} {plural(total)}
+                  {pub.scholar_cites_url && (
+                    <>
+                      {" "}
+                      <a
+                        class="scholar-cites-link"
+                        href={pub.scholar_cites_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        View on Google Scholar ↗
+                      </a>
+                    </>
+                  )}
+                </dd>
               </dl>
               {links.length > 0 ? (
                 <nav class="pub-links" aria-label={`Links for ${pub.title}`}>
@@ -101,6 +188,34 @@ const allLinks = (pub: Publication) => [
                 <h3>Abstract</h3>
                 <p>{cleanAbstract(pub.abstract)}</p>
               </div>
+              <section
+                class="pub-citations-by-year"
+                aria-labelledby={`cby-${pub.id}`}
+              >
+                <h3 id={`cby-${pub.id}`}>Citations by year</h3>
+                {entries.length > 0 ? (
+                  <table>
+                    <thead>
+                      <tr>
+                        {entries.map((e) => (
+                          <th scope="col">{e.year}</th>
+                        ))}
+                        <th scope="col">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        {entries.map((e) => (
+                          <td>{e.count}</td>
+                        ))}
+                        <td>{total}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                ) : (
+                  <p class="pub-empty">None yet.</p>
+                )}
+              </section>
             </article>
           );
         })}
@@ -108,6 +223,132 @@ const allLinks = (pub: Publication) => [
     </div>
   </main>
 </Layout>
+
+<style>
+  .metrics-banner {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    list-style: none;
+    margin: 1.5rem 0;
+    padding: 0;
+    border: 1px solid #d4d4d4;
+    background: #fafafa;
+  }
+
+  .metric-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    border-left: 1px solid #d4d4d4;
+  }
+
+  .metric-card:first-child {
+    border-left: none;
+  }
+
+  .metric-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+  }
+
+  .metric-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #171717;
+    line-height: 1.1;
+  }
+
+  .metric-asof {
+    font-size: 0.7rem;
+    color: #8a8a8a;
+  }
+
+  .scholar-cites-link {
+    margin-left: 0.5rem;
+    font-size: 0.8rem;
+    color: #171717;
+    text-decoration: none;
+    border-bottom: 1px solid #d4d4d4;
+  }
+
+  .scholar-cites-link:hover,
+  .scholar-cites-link:focus-visible {
+    border-bottom-color: #171717;
+  }
+
+  .h-core-badge {
+    display: inline-block;
+    margin-left: 0.4rem;
+    padding: 0 0.4rem;
+    border: 1px solid #171717;
+    border-radius: 2px;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #171717;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .pub-citations-by-year {
+    margin-top: 2rem;
+  }
+
+  .pub-citations-by-year h3 {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+    font-weight: 500;
+    margin: 0 0 0.75rem;
+  }
+
+  .pub-citations-by-year table {
+    width: auto;
+    min-width: 50%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pub-citations-by-year th,
+  .pub-citations-by-year td {
+    padding: 0.5rem 1rem;
+    border: 1px solid #d4d4d4;
+    text-align: center;
+    min-width: 4rem;
+  }
+
+  .pub-citations-by-year th {
+    font-weight: 500;
+    color: #8a8a8a;
+    background: #fafafa;
+  }
+
+  .pub-citations-by-year td {
+    color: #171717;
+  }
+
+  @media (max-width: 600px) {
+    .metrics-banner {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .metric-card:nth-child(3) {
+      border-left: none;
+    }
+    .metric-card:nth-child(n + 3) {
+      border-top: 1px solid #d4d4d4;
+    }
+    .pub-citations-by-year table {
+      display: block;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+  }
+</style>
 
 <script>
   const split = document.querySelector<HTMLElement>("[data-pub-split]");

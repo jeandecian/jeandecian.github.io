@@ -15,7 +15,8 @@
       ],
       "code": [],
       "other": []
-    }
+    },
+    "citations_by_year": {}
   },
   {
     "id": "wiki-iot-registering-evaluating-security-resilience-internet-things-connected-devices-using-collaborative-platform",
@@ -35,7 +36,9 @@
         { "label": "GitHub", "url": "https://github.com/jeandecian/wiki-iot" }
       ],
       "other": []
-    }
+    },
+    "citations_by_year": { "2025": 1, "2026": 1 },
+    "scholar_cites_url": "https://scholar.google.com/scholar?oi=bibs&hl=fr&cites=12757135937616163927"
   },
   {
     "id": "estimating-carbon-footprint-cyberattacks-ransomware-case",
@@ -53,7 +56,9 @@
       ],
       "code": [],
       "other": []
-    }
+    },
+    "citations_by_year": { "2026": 3 },
+    "scholar_cites_url": "https://scholar.google.com/scholar?oi=bibs&hl=fr&cites=6503559019759044363"
   },
   {
     "id": "cyberattacks-major-source-global-carbon-emissions",
@@ -81,7 +86,9 @@
           "url": "https://www.uqac.ca/uqactualites/2026/02/13/les-cyberattaques-la-pollution-invisible-du-numerique/"
         }
       ]
-    }
+    },
+    "citations_by_year": { "2026": 1 },
+    "scholar_cites_url": "https://scholar.google.com/scholar?oi=bibs&hl=fr&cites=14510233534486686298"
   },
   {
     "id": "impact-environnemental-cyberattaques-etude-sollicitation-ressources-systeme-consommation-energetique",
@@ -109,7 +116,8 @@
           "url": "https://www.uqac.ca/jrc/recipiendaires-2026/"
         }
       ]
-    }
+    },
+    "citations_by_year": {}
   },
   {
     "id": "dynamic-rag-hybrid-retrieval-novel-approach-robust-llms-hallucination-prevention",
@@ -132,6 +140,8 @@
         }
       ],
       "other": []
-    }
+    },
+    "citations_by_year": { "2026": 1 },
+    "scholar_cites_url": "https://scholar.google.com/scholar?oi=bibs&hl=fr&cites=7809034180050434155"
   }
 ]
