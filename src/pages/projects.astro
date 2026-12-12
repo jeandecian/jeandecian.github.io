@@ -1,0 +1,493 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Projects | Jean Decian">
+  <main class="projects-page container-fluid">
+    <div class="projects-header">
+      <h1>Projects</h1>
+      <button
+        type="button"
+        class="projects-refresh"
+        data-projects-refresh
+        aria-label="Refresh projects from GitHub"
+      >
+        ↻ refresh
+      </button>
+    </div>
+    <p class="projects-status" data-projects-status aria-live="polite"></p>
+    <div class="projects-root" data-projects-root></div>
+  </main>
+</Layout>
+
+<style is:global>
+  .projects-page {
+    text-align: left;
+    justify-content: flex-start;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .projects-page h1 {
+    text-align: left;
+  }
+
+  .projects-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .projects-refresh {
+    background: none;
+    border: 1px solid #d4d4d4;
+    border-radius: 0;
+    padding: 0.25rem 0.6rem;
+    font: inherit;
+    font-size: 0.78rem;
+    color: #8a8a8a;
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .projects-refresh:hover,
+  .projects-refresh:focus-visible {
+    color: #171717;
+    border-color: #8a8a8a;
+    outline: none;
+  }
+
+  .projects-refresh:disabled {
+    opacity: 0.5;
+    cursor: progress;
+  }
+
+  .projects-status {
+    font-size: 0.85rem;
+    color: #8a8a8a;
+    margin: 1rem 0;
+  }
+
+  .projects-status:empty {
+    display: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .projects-section {
+    margin: 2.5rem 0 0;
+  }
+
+  .projects-section h2 {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e5e5e5;
+  }
+
+  .projects-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    grid-auto-rows: 1fr;
+    justify-content: start;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  .project-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 0;
+    background: #ffffff;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .project-item:hover {
+    border-color: #8a8a8a;
+    background: #fafafa;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .project-name {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #171717;
+    text-decoration: none;
+    border-bottom: 1px solid #d4d4d4;
+  }
+
+  .project-name:hover,
+  .project-name:focus-visible {
+    border-bottom-color: #171717;
+  }
+
+  .project-live {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #171717;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid #171717;
+    border-radius: 2px;
+    text-decoration: none;
+  }
+
+  .project-live:hover,
+  .project-live:focus-visible {
+    background: #171717;
+    color: #ffffff;
+  }
+
+  .project-description {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #171717;
+  }
+
+  .project-description.is-empty {
+    color: #8a8a8a;
+  }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    margin: auto 0 0;
+    padding-top: 0.5rem;
+    font-size: 0.78rem;
+    color: #8a8a8a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .project-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project-topics li {
+    font-size: 0.7rem;
+    color: #8a8a8a;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 2px;
+  }
+
+  .project-skeleton {
+    height: 6rem;
+    list-style: none;
+    background: linear-gradient(90deg, #fafafa, #f0f0f0, #fafafa);
+    border: 1px solid #ededed;
+    animation: projects-pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes projects-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .project-item {
+      padding: 1rem 1.1rem;
+    }
+  }
+</style>
+
+<script>
+  const API_BASE =
+    "https://api.github.com/users/jeandecian/repos?sort=updated&per_page=100";
+  const MAX_PAGES = 20;
+  const CACHE_KEY = "projects-page-repos";
+  const TTL_MS = 15 * 60 * 1000;
+
+  const GROUPS = [
+    { id: "publications", title: "Publications", topics: ["publication"] },
+    { id: "tools", title: "Tools", topics: ["tool"] },
+    { id: "projects", title: "Projects", topics: ["project"] },
+    { id: "demos", title: "Demos", topics: ["demo"] },
+  ];
+  const GROUP_TOPICS = new Set(GROUPS.flatMap((g) => g.topics));
+
+  type Repo = {
+    name: string;
+    html_url: string;
+    description: string | null;
+    homepage?: string | null;
+    has_pages?: boolean;
+    language: string | null;
+    stargazers_count: number;
+    forks_count: number;
+    updated_at: string;
+    pushed_at?: string | null;
+    topics?: string[];
+    fork?: boolean;
+  };
+
+  const root = document.querySelector<HTMLElement>("[data-projects-root]");
+  const statusEl = document.querySelector<HTMLElement>(
+    "[data-projects-status]",
+  );
+  const refreshBtn = document.querySelector<HTMLButtonElement>(
+    "[data-projects-refresh]",
+  );
+
+  const setStatus = (text: string) => {
+    if (statusEl) statusEl.textContent = text;
+  };
+
+  const showSkeletons = () => {
+    if (!root) return;
+    const ul = document.createElement("ul");
+    ul.className = "projects-grid";
+    ul.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 3; i++) {
+      const li = document.createElement("li");
+      li.className = "project-skeleton";
+      ul.appendChild(li);
+    }
+    root.innerHTML = "";
+    root.appendChild(ul);
+  };
+
+  const relativeDate = (iso: string) => {
+    const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+    if (days < 1) return "Pushed today";
+    if (days < 30) return `Pushed ${days} day${days === 1 ? "" : "s"} ago`;
+    if (days < 365) {
+      const months = Math.floor(days / 30);
+      return `Pushed ${months} month${months === 1 ? "" : "s"} ago`;
+    }
+    return `Pushed ${new Date(iso).getUTCFullYear()}`;
+  };
+
+  const readCache = (): Repo[] | null => {
+    try {
+      const raw = sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { savedAt: number; repos: Repo[] };
+      if (Date.now() - parsed.savedAt > TTL_MS) return null;
+      return parsed.repos;
+    } catch {
+      return null;
+    }
+  };
+
+  const writeCache = (repos: Repo[]) => {
+    try {
+      sessionStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({ savedAt: Date.now(), repos }),
+      );
+    } catch {
+      /* storage unavailable; ignore */
+    }
+  };
+
+  const clearCache = () => {
+    try {
+      sessionStorage.removeItem(CACHE_KEY);
+    } catch {
+      /* storage unavailable; ignore */
+    }
+  };
+
+  const fetchAllRepos = async (): Promise<Repo[]> => {
+    const all: Repo[] = [];
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const url = `${API_BASE}&page=${page}`;
+      const res = await fetch(url, {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (res.status === 403 || res.status === 429)
+        throw new Error("rate-limited");
+      if (!res.ok) throw new Error(`http ${res.status}`);
+      const batch = (await res.json()) as Repo[];
+      all.push(...batch);
+      const hasNext = /rel="next"/.test(res.headers.get("Link") ?? "");
+      if (batch.length < 100 && !hasNext) break;
+      if (!hasNext && batch.length === 0) break;
+    }
+    return all;
+  };
+
+  const fetchRepos = async (): Promise<Repo[]> => {
+    const cached = readCache();
+    if (cached) return cached;
+    const data = await fetchAllRepos();
+    writeCache(data);
+    return data;
+  };
+
+  const liveUrl = (repo: Repo): string | null => {
+    const home = repo.homepage?.trim();
+    if (home && /^https?:\/\//.test(home)) return home;
+    if (repo.has_pages) return `https://jeandecian.github.io/${repo.name}/`;
+    return null;
+  };
+
+  const groupRepos = (repos: Repo[]) => {
+    const buckets = new Map<string, Repo[]>();
+    for (const repo of repos) {
+      const topics = repo.topics ?? [];
+      const group = GROUPS.find((g) =>
+        g.topics.some((t) => topics.includes(t)),
+      );
+      if (!group) continue;
+      const list = buckets.get(group.id) ?? [];
+      list.push(repo);
+      buckets.set(group.id, list);
+    }
+    return buckets;
+  };
+
+  const renderRepo = (repo: Repo) => {
+    const li = document.createElement("li");
+    li.className = "project-item";
+
+    const links = document.createElement("div");
+    links.className = "project-links";
+
+    const link = document.createElement("a");
+    link.className = "project-name";
+    link.href = repo.html_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = `${repo.name} ↗`;
+    links.appendChild(link);
+
+    const live = liveUrl(repo);
+    if (live) {
+      const badge = document.createElement("a");
+      badge.className = "project-live";
+      badge.href = live;
+      badge.target = "_blank";
+      badge.rel = "noopener noreferrer";
+      badge.textContent = "Live ↗";
+      links.appendChild(badge);
+    }
+    li.appendChild(links);
+
+    const desc = document.createElement("p");
+    desc.className = "project-description";
+    if (repo.description) {
+      desc.textContent = repo.description;
+    } else {
+      desc.classList.add("is-empty");
+      desc.textContent = "No description";
+    }
+    li.appendChild(desc);
+
+    const topics = (repo.topics ?? []).filter((t) => !GROUP_TOPICS.has(t));
+    if (topics.length > 0) {
+      const ul = document.createElement("ul");
+      ul.className = "project-topics";
+      ul.setAttribute("aria-label", "Topics");
+      for (const topic of topics) {
+        const chip = document.createElement("li");
+        chip.textContent = topic;
+        ul.appendChild(chip);
+      }
+      li.appendChild(ul);
+    }
+
+    const meta = document.createElement("p");
+    meta.className = "project-meta";
+    const parts: string[] = [];
+    if (repo.language) parts.push(repo.language);
+    if (repo.stargazers_count > 0) parts.push(`★ ${repo.stargazers_count}`);
+    if (repo.forks_count > 0) parts.push(`⑂ ${repo.forks_count}`);
+    parts.push(relativeDate(repo.pushed_at || repo.updated_at));
+    for (const part of parts) {
+      const span = document.createElement("span");
+      span.textContent = part;
+      meta.appendChild(span);
+    }
+    li.appendChild(meta);
+
+    return li;
+  };
+
+  const render = (repos: Repo[]) => {
+    if (!root) return;
+    root.innerHTML = "";
+    const buckets = groupRepos(repos);
+    let count = 0;
+    for (const group of GROUPS) {
+      const items = buckets.get(group.id) ?? [];
+      if (items.length === 0) continue;
+      count += items.length;
+      const section = document.createElement("section");
+      section.className = "projects-section";
+      section.setAttribute("aria-labelledby", `group-${group.id}`);
+      const h2 = document.createElement("h2");
+      h2.id = `group-${group.id}`;
+      h2.textContent = group.title;
+      const ul = document.createElement("ul");
+      ul.className = "projects-grid";
+      for (const repo of items) ul.appendChild(renderRepo(repo));
+      section.append(h2, ul);
+      root.appendChild(section);
+    }
+    setStatus(count === 0 ? "No public projects found." : "");
+  };
+
+  const load = async () => {
+    showSkeletons();
+    setStatus("Loading projects…");
+    try {
+      const repos = await fetchRepos();
+      render(repos);
+    } catch (err) {
+      if (root) root.innerHTML = "";
+      const message =
+        err instanceof Error && err.message === "rate-limited"
+          ? "Projects are temporarily unavailable due to GitHub rate limits. Please try again later."
+          : "Projects could not be loaded right now. Please try again later.";
+      setStatus(message);
+    } finally {
+      if (refreshBtn) refreshBtn.disabled = false;
+    }
+  };
+
+  refreshBtn?.addEventListener("click", () => {
+    clearCache();
+    if (refreshBtn) refreshBtn.disabled = true;
+    load();
+  });
+
+  load();
+</script>
