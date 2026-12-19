@@ -1,0 +1,61 @@
+---
+// Light/dark theme toggle. Icons are inline SVG; visibility is driven by CSS from html[data-theme].
+---
+
+<button
+  type="button"
+  class="theme-toggle"
+  data-theme-toggle
+  aria-label="Switch to dark mode"
+  title="Switch to dark mode"
+>
+  <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+  </svg>
+  <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+  </svg>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+  type Theme = "light" | "dark";
+
+  function currentTheme(): Theme {
+    const attr = root.dataset.theme;
+    if (attr === "light" || attr === "dark") return attr;
+    return media.matches ? "dark" : "light";
+  }
+
+  function syncLabel() {
+    if (!button) return;
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    button.setAttribute("aria-label", `Switch to ${next} mode`);
+    button.setAttribute("title", `Switch to ${next} mode`);
+  }
+
+  button?.addEventListener("click", () => {
+    const next: Theme = currentTheme() === "dark" ? "light" : "dark";
+    root.classList.add("theme-transition");
+    root.dataset.theme = next;
+    root.style.colorScheme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Storage unavailable; the choice still applies for this page view.
+    }
+    syncLabel();
+    window.setTimeout(() => root.classList.remove("theme-transition"), 300);
+  });
+
+  // Follow the OS setting only when the user has not picked a theme.
+  media.addEventListener("change", () => {
+    if (!root.dataset.theme) syncLabel();
+  });
+
+  syncLabel();
+</script>

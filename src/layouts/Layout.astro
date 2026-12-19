@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import "../styles/theme.css";
+import ThemeToggle from "../components/ThemeToggle.astro";
 
 interface Props {
   title?: string;
@@ -37,6 +39,18 @@ const links = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Runs synchronously before first paint to apply the saved theme (no flash). -->
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") {
+            document.documentElement.dataset.theme = t;
+            document.documentElement.style.colorScheme = t;
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>{title}</title>
   </head>
   <body>
@@ -50,6 +64,7 @@ const links = [
           ))}
         </ul>
       </nav>
+      <ThemeToggle />
     </header>
     <slot />
     <footer class="site-footer">
