@@ -1,0 +1,164 @@
+---
+// Selected Papers section + "Read a random paper" action.
+// The h-core is computed at build time from src/data/publications.json. No IDs are hardcoded.
+import publicationsData from "../data/publications.json";
+
+type LinkItem = { label: string; url: string };
+type Publication = {
+  id: string;
+  title: string;
+  authors: string[];
+  venue: string;
+  year: number;
+  links: { publication: LinkItem[]; code: LinkItem[]; other: LinkItem[] };
+  citations_by_year: Record<string, number>;
+};
+
+const all = publicationsData as Publication[];
+
+// Total citations for a paper: sum of all yearly counts.
+const totalCitations = (pub: Publication) =>
+  Object.values(pub.citations_by_year ?? {}).reduce((sum, n) => sum + n, 0);
+
+// Papers sorted by citations, highest first. Ties keep the file order (stable sort).
+const byCitations = [...all]
+  .map((pub) => ({ pub, citations: totalCitations(pub) }))
+  .sort((a, b) => b.citations - a.citations);
+
+// h-index: the largest h such that at least h papers have >= h citations.
+const hIndex = byCitations.reduce(
+  (h, entry, i) => (entry.citations >= i + 1 ? i + 1 : h),
+  0,
+);
+
+// h-core: the top h papers by citations.
+// Fallback when h = 0 (no citations yet): the 2 most recent papers by year.
+const hCore: Publication[] =
+  hIndex > 0
+    ? byCitations.slice(0, hIndex).map((entry) => entry.pub)
+    : [...all].sort((a, b) => b.year - a.year).slice(0, 2);
+
+// Random button chooses from every publication in the list.
+const allIds = all.map((p) => p.id);
+
+const formatAuthors = (authors: string[]) => authors.join(", ");
+---
+
+<section class="selected-papers" aria-labelledby="selected-papers-title">
+  <h2 id="selected-papers-title">Selected Papers</h2>
+
+  <ul class="sp-list">
+    {hCore.map((pub) => {
+      const primary = pub.links.publication[0] ?? pub.links.other[0];
+      return (
+        <li class="sp-item">
+          <p class="sp-title">
+            {primary ? (
+              <a href={primary.url} target="_blank" rel="noopener noreferrer">
+                {pub.title}
+              </a>
+            ) : (
+              pub.title
+            )}
+          </p>
+          <p class="sp-meta">
+            {formatAuthors(pub.authors)} · {pub.venue} · {pub.year}
+          </p>
+        </li>
+      );
+    })}
+  </ul>
+
+  <button type="button" class="sp-random" data-random-paper>
+    <span aria-hidden="true">✦</span> Read a random paper{" "}
+    <span aria-hidden="true">→</span>
+  </button>
+
+  <script define:vars={{ allIds }}>
+    const btn = document.querySelector("[data-random-paper]");
+    btn?.addEventListener("click", () => {
+      if (!allIds.length) return;
+      const id = allIds[Math.floor(Math.random() * allIds.length)];
+      window.location.href = `/publications#${id}`;
+    });
+  </script>
+</section>
+
+<style>
+  .selected-papers {
+    margin: 4rem 0;
+    color: var(--text);
+  }
+
+  .selected-papers h2 {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 1.5rem;
+  }
+
+  .sp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sp-item {
+    padding: 1rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .sp-item:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sp-title {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .sp-title a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sp-title a:hover,
+  .sp-title a:focus-visible {
+    border-bottom-color: var(--text);
+    outline: none;
+  }
+
+  .sp-meta {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .sp-random {
+    margin-top: 1.5rem;
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.15s ease;
+  }
+
+  .sp-random:hover,
+  .sp-random:focus-visible {
+    color: var(--text);
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sp-random {
+      transition: none;
+    }
+  }
+</style>

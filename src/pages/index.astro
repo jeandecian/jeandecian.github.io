@@ -1,9 +1,31 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import SelectedPapers from "../components/SelectedPapers.astro";
 ---
 
 <Layout>
-  <main>
+  <main class="landing container-fluid">
     <h1>Jean Decian</h1>
+
+    <SelectedPapers />
   </main>
 </Layout>
+
+<style>
+  .landing {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    padding-top: 2rem;
+  }
+
+  .landing h1 {
+    text-align: left;
+  }
+
+  @media (max-width: 480px) {
+    .landing {
+      padding-top: 1rem;
+    }
+  }
+</style>
